@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build Your Dream Shopping Cart</title>
+<meta name="claude:search" content="An English-class shopping game. Students browse a pretend online shop with a £150 budget, add at least four items, find a bargain and write why they chose each item, then see a receipt to present. Looks like a real store with sale badges, in soft lilac and pink.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf7fb;--card:#fff;--ink:#2b2433;--mute:#7b7085;--line:#e9e1ee;--acc:#7c5cbf;--acc2:#f0e8fb;--sale:#d6455d;--ok:#2e9f6b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17131c;--card:#221c2a;--ink:#f1ecf5;--mute:#a79bb3;--line:#392f45;--acc:#a98ae6;--acc2:#2e2540;--sale:#ff7088;--ok:#58c995;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17131c;--card:#221c2a;--ink:#f1ecf5;--mute:#a79bb3;--line:#392f45;--acc:#a98ae6;--acc2:#2e2540;--sale:#ff7088;--ok:#58c995;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 90px}
+header{text-align:center;padding:10px 0 4px}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.budget{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:14px 0}
+.brow{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.bar{height:8px;background:var(--acc2);border-radius:8px;margin-top:8px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--acc);transition:width .25s}
+.fill.over{background:var(--sale)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+.p{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;position:relative;display:flex;flex-direction:column}
+.pic{height:90px;border-radius:10px;background:var(--acc2);display:flex;align-items:center;justify-content:center;font-size:48px}
+.badge{position:absolute;top:8px;left:8px;background:var(--sale);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px}
+.pn{font-size:14px;margin:8px 0 2px;font-weight:600}
+.pr{font-size:15px}
+.old{color:var(--mute);text-decoration:line-through;font-size:13px;margin-left:6px}
+.now{color:var(--sale);font-weight:700}
+button{font:inherit;cursor:pointer}
+.add{margin-top:auto;border:0;background:var(--acc);color:#fff;border-radius:10px;padding:8px;margin-top:8px;font-weight:600}
+.add.in{background:var(--acc2);color:var(--acc);border:1px solid var(--acc)}
+h2{font-size:19px;margin:26px 0 10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.empty{color:var(--mute);font-size:14px}
+.ci{border-bottom:1px solid var(--line);padding:10px 0}
+.ci:last-child{border-bottom:0}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.rm{border:0;background:none;color:var(--sale);font-size:13px}
+textarea,input[type=text]{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+textarea{min-height:56px;resize:vertical}
+.chk{list-style:none;padding:0;margin:0;font-size:14px}
+.chk li{padding:3px 0;color:var(--mute)}
+.chk li.ok{color:var(--ok);font-weight:600}
+.chk li::before{content:"○ "}
+.chk li.ok::before{content:"✓ "}
+.big{width:100%;border:0;background:var(--acc);color:#fff;border-radius:12px;padding:13px;font-weight:700;font-size:16px;margin-top:12px}
+.big:disabled{opacity:.4;cursor:not-allowed}
+.sec{background:var(--card);border:1px solid var(--line)}
+.float{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:692px;margin:0 auto;background:var(--acc);color:#fff;border:0;border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.rcp{border:2px dashed var(--line);border-radius:14px;padding:16px;background:var(--card)}
+.rcp h3{text-align:center;margin:0 0 2px}
+.rl{display:flex;justify-content:space-between;font-weight:600;margin-top:12px}
+.why{font-style:italic;color:var(--mute);font-size:14px;margin:2px 0 0}
+.tot{border-top:2px solid var(--line);margin-top:14px;padding-top:10px;font-weight:700}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="shop">
+<header><h1>🛍️ Dream Shop</h1><p class="sub">Your budget is £150. Choose wisely!</p></header>
+<div class="budget"><div class="brow"><span id="spent">Spent: £0.00</span><span id="left">Left: £150.00</span></div><div class="bar"><div class="fill" id="fill"></div></div></div>
+<div class="grid" id="grid"></div>
+<h2 id="cartH">🛒 Your cart</h2>
+<div class="box" id="cart"></div>
+<h2>Mission checklist</h2>
+<div class="box"><ul class="chk" id="chk">
+<li id="c1">Buy at least 4 items</li>
+<li id="c2">Don’t spend more than £150</li>
+<li id="c3">Find at least one bargain (SALE)</li>
+<li id="c4">Explain why you chose each item</li>
+</ul>
+<input type="text" id="nm" placeholder="Your name">
+<button class="big" id="go" disabled>Checkout ✨</button></div>
+</div>
+
+<div id="done" class="hide">
+<header><h1>🎉 Order complete!</h1><p class="sub">Show this receipt to your class and explain your choices.</p></header>
+<div class="rcp" id="rcp"></div>
+<button class="big" id="again">Play again</button>
+</div>
+</div>
+<button class="float" id="fl"><span id="fc">🛒 0 items</span><span id="ft">£0.00</span></button>
+
+<script>
+var B=150;
+var P=[
+{n:"Lilac sneakers",e:"👟",p:64},
+{n:"Baseball cap",e:"🧢",p:14},
+{n:"Wireless headphones",e:"🎧",p:49,o:79},
+{n:"Smartwatch",e:"⌚",p:85},
+{n:"Leather handbag",e:"👜",p:42},
+{n:"Sunglasses",e:"🕶️",p:18,o:30},
+{n:"Blue jeans",e:"👖",p:35},
+{n:"Cosy hoodie",e:"🧥",p:29,o:45},
+{n:"Lipstick",e:"💄",p:12},
+{n:"Perfume",e:"🧴",p:27},
+{n:"Phone case",e:"📱",p:9},
+{n:"Backpack",e:"🎒",p:33},
+{n:"Story book",e:"📚",p:8},
+{n:"Teddy bear",e:"🧸",p:15,o:25},
+{n:"Instant camera",e:"📷",p:72},
+{n:"Chocolate box",e:"🍫",p:6}
+];
+var cart={};
+var $=function(i){return document.getElementById(i)};
+function m(x){return "£"+x.toFixed(2)}
+function pct(x){return Math.round((1-x.p/x.o)*100)}
+function grid(){
+ var h="";
+ P.forEach(function(x,i){
+  var inC=cart[i]!==undefined;
+  h+='<div class="p">'+(x.o?'<span class="badge">SALE -'+pct(x)+'%</span>':'')+
+  '<div class="pic">'+x.e+'</div><div class="pn">'+x.n+'</div><div class="pr">'+
+  (x.o?'<span class="now">'+m(x.p)+'</span><span class="old">'+m(x.o)+'</span>':m(x.p))+'</div>'+
+  '<button class="add'+(inC?' in':'')+'" onclick="tog('+i+')">'+(inC?'✓ In cart':'Add to cart')+'</button></div>';
+ });
+ $("grid").innerHTML=h;
+}
+function tog(i){
+ if(cart[i]!==undefined)delete cart[i];else cart[i]="";
+ grid();cartR();
+}
+function rm(i){delete cart[i];grid();cartR()}
+function cartR(){
+ var k=Object.keys(cart),h="";
+ if(!k.length)h='<div class="empty">Your cart is empty. Add something above!</div>';
+ k.forEach(function(i){
+  var x=P[i];
+  h+='<div class="ci"><div class="ct"><span>'+x.e+' '+x.n+' · '+m(x.p)+'</span><button class="rm" onclick="rm('+i+')">Remove</button></div>'+
+  '<textarea data-i="'+i+'" placeholder="Why did you choose this? (e.g. I chose it because… It’s useful because…)">'+cart[i]+'</textarea></div>';
+ });
+ $("cart").innerHTML=h;
+ var ta=document.querySelectorAll("#cart textarea");
+ for(var j=0;j<ta.length;j++)ta[j].oninput=function(){cart[this.dataset.i]=this.value;stat()};
+ stat();
+}
+function total(){var t=0;Object.keys(cart).forEach(function(i){t+=P[i].p});return t}
+function stat(){
+ var k=Object.keys(cart),t=total();
+ $("spent").textContent="Spent: "+m(t);
+ $("left").textContent=(t>B?"Over by: "+m(t-B):"Left: "+m(B-t));
+ $("fill").style.width=Math.min(100,t/B*100)+"%";
+ $("fill").className="fill"+(t>B?" over":"");
+ $("fc").textContent="🛒 "+k.length+(k.length==1?" item":" items");
+ $("ft").textContent=m(t);
+ var c1=k.length>=4,c2=t<=B&&k.length>0,c3=k.some(function(i){return P[i].o}),
+ c4=k.length>0&&k.every(function(i){return cart[i].trim().length>=8});
+ [[c1,"c1"],[c2,"c2"],[c3,"c3"],[c4,"c4"]].forEach(function(a){$(a[1]).className=a[0]?"ok":""});
+ var d=k.filter(function(i){return cart[i].trim().length>=8}).length;
+ $("c4").textContent="Explain why you chose each item (at least a short sentence)"+(k.length?" — "+d+"/"+k.length+" done":"");
+ $("go").disabled=!(c1&&c2&&c3&&c4);
+}
+$("fl").onclick=function(){$("cartH").scrollIntoView({behavior:"smooth"})};
+$("go").onclick=function(){
+ var k=Object.keys(cart),t=total(),sv=0,h="";
+ var n=$("nm").value.trim();
+ h='<h3>🧾 Dream Shop</h3><div class="sub" style="text-align:center">'+(n?"Customer: "+n.replace(/</g,"&lt;"):"Receipt")+'</div>';
+ k.forEach(function(i){
+  var x=P[i];if(x.o)sv+=x.o-x.p;
+  h+='<div class="rl"><span>'+x.e+' '+x.n+(x.o?' <span class="now">(SALE)</span>':'')+'</span><span>'+m(x.p)+'</span></div>'+
+  '<p class="why">“'+cart[i].trim().replace(/</g,"&lt;")+'”</p>';
+ });
+ h+='<div class="tot"><div class="rl" style="margin:0"><span>Total</span><span>'+m(t)+'</span></div>'+
+ '<div class="rl" style="margin-top:4px"><span>You saved</span><span class="now">'+m(sv)+'</span></div>'+
+ '<div class="rl" style="margin-top:4px"><span>Money left</span><span>'+m(B-t)+'</span></div></div>';
+ $("rcp").innerHTML=h;
+ $("shop").className="hide";$("done").className="";$("fl").className="float hide";
+ window.scrollTo(0,0);
+};
+$("again").onclick=function(){
+ cart={};$("nm").value="";grid();cartR();
+ $("done").className="hide";$("shop").className="";$("fl").className="float";window.scrollTo(0,0);
+};
+grid();cartR();
+</script>
+</body>
+</html>
